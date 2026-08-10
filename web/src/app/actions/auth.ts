@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { isValidAccessCode } from "@/lib/auth/access-code";
 import { createClient } from "@/lib/supabase/server";
 import {
   ForgotPasswordSchema,
@@ -77,9 +78,16 @@ export async function signup(
     jobTitle: formData.get("jobTitle"),
     email: formData.get("email"),
     password: formData.get("password"),
+    accessCode: formData.get("accessCode"),
   });
   if (!validated.success) {
     return { errors: validated.error.flatten().fieldErrors as Record<string, string[]> };
+  }
+
+  // Checked before ever calling Supabase Auth — a wrong code must not create
+  // an orphaned auth user or send a confirmation email.
+  if (!isValidAccessCode(validated.data.accessCode, process.env.ACCESS_CODE)) {
+    return { message: "Code d'accès incorrect." };
   }
 
   const { firstName, lastName, companyName, jobTitle, email, password } = validated.data;

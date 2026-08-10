@@ -25,6 +25,7 @@ export const SignupSchema = z.object({
   jobTitle: z.string().trim().min(1, { error: "La fonction est obligatoire." }),
   email,
   password,
+  accessCode: z.string().min(1, { error: "Le code d'accès est obligatoire." }),
 });
 
 export const ForgotPasswordSchema = z.object({

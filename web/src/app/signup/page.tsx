@@ -34,7 +34,7 @@ export default function SignupPage() {
 
         <h2 className="mb-1.5 text-[26px]">Créer mon compte</h2>
         <p className="mb-[22px] text-sm text-neutral-500">
-          Six informations, rien de plus.
+          Quelques informations, rien de plus.
         </p>
 
         <form action={formAction} noValidate className="grid gap-3.5">
@@ -89,6 +89,14 @@ export default function SignupPage() {
             autoComplete="new-password"
             required
             errors={state?.errors?.password}
+          />
+          <AuthField
+            id="accessCode"
+            name="accessCode"
+            label="Code d'accès"
+            autoComplete="off"
+            required
+            errors={state?.errors?.accessCode}
           />
 
           {state?.message && state.message !== "confirmation_sent" ? (

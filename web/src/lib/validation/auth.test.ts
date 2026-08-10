@@ -9,10 +9,15 @@ describe("SignupSchema", () => {
     jobTitle: "Dirigeante",
     email: "alice@batvert.fr",
     password: "un-mot-de-passe-solide",
+    accessCode: "le-bon-code",
   };
 
   it("accepts a complete, valid sign-up payload", () => {
     expect(SignupSchema.safeParse(validPayload).success).toBe(true);
+  });
+
+  it("rejects a blank access code", () => {
+    expect(SignupSchema.safeParse({ ...validPayload, accessCode: "" }).success).toBe(false);
   });
 
   it("rejects a password shorter than 8 characters", () => {
