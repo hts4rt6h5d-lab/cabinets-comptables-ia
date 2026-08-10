@@ -5,9 +5,8 @@ import { DeleteDocumentButton } from "@/components/documents/DeleteDocumentButto
 import { DeleteProjectButton } from "@/components/documents/DeleteProjectButton";
 import { DocumentUploadForm } from "@/components/documents/DocumentUploadForm";
 import { requireUser } from "@/lib/dal";
+import { REPORT_READY_STATUSES } from "@/lib/report/status-labels";
 import { createClient } from "@/lib/supabase/server";
-
-const REPORT_COUNT_STATUSES = new Set(["completed", "partial_failure"]);
 
 // Raises the Server Action timeout on this page above Next's default 15s —
 // startAnalysis's after() background work (9 concurrent Claude calls) runs
@@ -58,7 +57,7 @@ export default async function ProjectPage({
     .limit(1)
     .maybeSingle();
 
-  const showReportCounts = latestAnalysis ? REPORT_COUNT_STATUSES.has(latestAnalysis.status) : false;
+  const showReportCounts = latestAnalysis ? REPORT_READY_STATUSES.has(latestAnalysis.status) : false;
   const [alerts, deadlines, requirements, checklist, financial, scoring] = showReportCounts
     ? await Promise.all([
         supabase.from("alerts").select("id", { count: "exact", head: true }).eq("project_id", projectId),

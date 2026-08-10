@@ -4,9 +4,8 @@ import { ReportTabs, type ReportData } from "@/components/report/ReportTabs";
 import type { Summary } from "@/lib/ai/schemas";
 import { requireUser } from "@/lib/dal";
 import { formatSourceLabel, isCitable } from "@/lib/report/source";
+import { REPORT_READY_STATUSES } from "@/lib/report/status-labels";
 import { createClient } from "@/lib/supabase/server";
-
-const REPORT_STATUSES = new Set(["completed", "partial_failure"]);
 
 function formatDeadlineDate(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
@@ -46,7 +45,7 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/d
     .limit(1)
     .maybeSingle();
 
-  if (!latestAnalysis || !REPORT_STATUSES.has(latestAnalysis.status)) {
+  if (!latestAnalysis || !REPORT_READY_STATUSES.has(latestAnalysis.status)) {
     return (
       <div className="mx-auto w-full max-w-[560px] px-4 py-16 text-center">
         <h2 className="mb-2 text-[20px]">Le rapport n&apos;est pas encore disponible</h2>

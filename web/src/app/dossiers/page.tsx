@@ -1,18 +1,24 @@
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { requireUser } from "@/lib/dal";
+import { PIPELINE_STATUS_LABELS } from "@/lib/report/status-labels";
 import { createClient } from "@/lib/supabase/server";
 
-// Still a placeholder for the real "Accueil" screen from the design (recent
-// analyses, alerts, the nav shell) — that's Étape 8, once results exist to
-// show. This version is enough to create a project and prove uploads work.
+// A simplified list rather than the design's full "Accueil" (recent alerts,
+// nav shell) — every dossier links to its own page, which does carry the
+// real report/alerts/checklist once analyzed. Capped at 50 most recent
+// dossiers: a real "load more" / pagination control is not yet built for
+// organizations with a long history.
+const PROJECT_LIST_LIMIT = 50;
+
 export default async function DossiersPage() {
   const { profile, organization } = await requireUser();
   const supabase = await createClient();
   const { data: projects } = await supabase
     .from("projects")
     .select("id, name, client_name, status")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(PROJECT_LIST_LIMIT);
 
   return (
     <div className="mx-auto w-full max-w-[720px] px-4 py-6">
@@ -49,7 +55,7 @@ export default async function DossiersPage() {
           >
             <div className="text-sm font-medium">{project.name}</div>
             <div className="mt-0.5 text-xs text-neutral-600">
-              {project.client_name || "Sans client renseigné"} · {project.status}
+              {project.client_name || "Sans client renseigné"} · {PIPELINE_STATUS_LABELS[project.status]}
             </div>
           </Link>
         ))}
