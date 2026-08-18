@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/dal";
+import { DOCUMENT_CATEGORIES, UNKNOWN_CATEGORY } from "@/lib/documents/categories";
 import { computeChecksum } from "@/lib/documents/checksum";
 import { runExtraction } from "@/lib/documents/extraction-pipeline";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -103,6 +104,11 @@ export async function uploadDocument(
     return { message: "Ce fichier a déjà été importé dans ce dossier." };
   }
 
+  const submittedCategory = String(formData.get("category") ?? UNKNOWN_CATEGORY);
+  const docType = (DOCUMENT_CATEGORIES as readonly string[]).includes(submittedCategory)
+    ? submittedCategory
+    : null;
+
   const documentId = crypto.randomUUID();
   const storagePath = buildStoragePath({
     organizationId: project.organization_id,
@@ -127,6 +133,7 @@ export async function uploadDocument(
     mime_type: file.type,
     byte_size: file.size,
     checksum,
+    doc_type: docType,
     status: "validated",
   });
   if (insertError) {

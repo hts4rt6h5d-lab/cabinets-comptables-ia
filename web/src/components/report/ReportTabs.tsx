@@ -134,19 +134,23 @@ function SourceButton({
   );
 }
 
+// The four-color reading the brief asks for: red/orange come from an
+// alert's own level (critical/important); this badge supplies the other
+// two — green when a fact is confirmed straight from the source text ("OK,
+// rien à faire ici"), white/gray when it needs a human look, and the
+// explicit "not found" sentence rather than ever guessing.
 function VerifyBadge({ confidence }: { confidence: "confirmed" | "to_verify" | "not_found" }) {
   if (confidence === "not_found") {
     return <p className="text-sm text-neutral-500">Information non trouvée dans les documents analysés.</p>;
   }
-  if (confidence === "to_verify") {
-    const c = toneClasses(confidenceTone("to_verify"));
-    return (
-      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs ${c.border} ${c.text} ${c.bg}`}>
-        À vérifier humainement
-      </span>
-    );
-  }
-  return null;
+  const tone = confidenceTone(confidence);
+  const c = toneClasses(tone);
+  const label = confidence === "confirmed" ? "Conforme" : "À vérifier humainement";
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs ${c.border} ${c.text} ${c.bg}`}>
+      {label}
+    </span>
+  );
 }
 
 function SynthesisTab({ data }: { data: ReportData }) {
@@ -232,7 +236,10 @@ function AlertsTab({ data }: { data: ReportData }) {
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${c.border} ${c.text} ${c.bg}`}>
                 {alertLevelLabel(a.level)}
               </span>
-              <VerifyBadge confidence={a.confidence} />
+              {/* An alert already communicates severity via its level badge above —
+                  a "Conforme" (confirmed) badge here would read as contradictory,
+                  so only the uncertainty state is worth surfacing on an alert. */}
+              {a.confidence === "to_verify" ? <VerifyBadge confidence={a.confidence} /> : null}
             </div>
             <h3 className="mb-2 text-[17px] leading-tight">{a.title}</h3>
             <p className="mb-3 text-sm leading-relaxed text-neutral-300">{a.explanation}</p>
@@ -271,7 +278,10 @@ function DatesTab({ data }: { data: ReportData }) {
           <div className="text-xs tracking-wide text-accent-400 uppercase">{d.date}</div>
           <div className="mt-0.5 text-[15.5px] font-medium">{d.title}</div>
           {d.note ? <div className="mt-0.5 text-sm leading-relaxed text-neutral-500">{d.note}</div> : null}
-          <VerifyBadge confidence={d.confidence} />
+          {/* Nearly every extracted deadline is 'confirmed' by design (the
+              extractor only reports dates it actually found) — a badge on
+              every row would be noise, so only the exception is worth a tag. */}
+          {d.confidence !== "confirmed" ? <VerifyBadge confidence={d.confidence} /> : null}
           <div className="mt-2 text-xs text-neutral-600">{d.sourceLabel}</div>
         </div>
       ))}

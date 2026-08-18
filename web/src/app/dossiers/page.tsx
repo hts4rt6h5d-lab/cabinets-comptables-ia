@@ -2,6 +2,7 @@ import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { requireUser } from "@/lib/dal";
 import { PIPELINE_STATUS_LABELS } from "@/lib/report/status-labels";
+import { getQuotaStatus } from "@/lib/security/quota";
 import { createClient } from "@/lib/supabase/server";
 
 // A simplified list rather than the design's full "Accueil" (recent alerts,
@@ -14,11 +15,14 @@ const PROJECT_LIST_LIMIT = 50;
 export default async function DossiersPage() {
   const { profile, organization } = await requireUser();
   const supabase = await createClient();
-  const { data: projects } = await supabase
-    .from("projects")
-    .select("id, name, client_name, status")
-    .order("created_at", { ascending: false })
-    .limit(PROJECT_LIST_LIMIT);
+  const [{ data: projects }, quota] = await Promise.all([
+    supabase
+      .from("projects")
+      .select("id, name, client_name, status")
+      .order("created_at", { ascending: false })
+      .limit(PROJECT_LIST_LIMIT),
+    getQuotaStatus(supabase, organization.id),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-[720px] px-4 py-6">
@@ -41,10 +45,22 @@ export default async function DossiersPage() {
 
       <Link
         href="/dossiers/nouveau"
-        className="mb-6 flex h-14 w-full items-center justify-center rounded-xl border border-accent bg-accent/14 font-heading text-[15px] font-semibold text-accent-200 transition-colors hover:bg-accent/22"
+        className="mb-3 flex h-14 w-full items-center justify-center rounded-xl border border-accent bg-accent/14 font-heading text-[15px] font-semibold text-accent-200 transition-colors hover:bg-accent/22"
       >
         + Nouveau dossier
       </Link>
+
+      <div className="mb-6 flex items-center gap-3">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <div
+            className={`h-full rounded-full ${quota.remaining === 0 ? "bg-crit" : "bg-gradient-to-r from-ok-line to-ok"}`}
+            style={{ width: `${Math.min(100, Math.round((quota.used / quota.limit) * 100))}%` }}
+          />
+        </div>
+        <span className="text-xs whitespace-nowrap text-neutral-500">
+          {quota.remaining} / {quota.limit} analyses restantes ce mois-ci
+        </span>
+      </div>
 
       <div className="grid gap-2.5">
         {(projects ?? []).map((project) => (

@@ -4,6 +4,9 @@ export const ALLOWED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
   "image/png",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/csv",
 ] as const;
 
 export type AllowedMimeType = (typeof ALLOWED_MIME_TYPES)[number];
@@ -23,6 +26,9 @@ const EXTENSIONS_BY_MIME: Record<AllowedMimeType, readonly string[]> = {
   "application/pdf": ["pdf"],
   "image/jpeg": ["jpg", "jpeg"],
   "image/png": ["png"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ["docx"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ["xlsx"],
+  "text/csv": ["csv"],
 };
 
 function startsWithBytes(buf: Uint8Array, prefix: readonly number[]): boolean {
@@ -37,14 +43,30 @@ function startsWithAscii(buf: Uint8Array, text: string): boolean {
   );
 }
 
+// A CSV file is plain text — there is no binary signature to check. The
+// only thing worth rejecting here is an obviously binary file wearing a
+// ".csv" extension: a null byte never appears in real text.
+function looksLikeText(bytes: Uint8Array): boolean {
+  return !bytes.subarray(0, 32).includes(0);
+}
+
 // Sniffs the actual file header rather than trusting the browser-supplied
 // MIME type — a renamed .exe with a .pdf extension and a spoofed
-// "application/pdf" content-type must still be rejected.
+// "application/pdf" content-type must still be rejected. DOCX and XLSX are
+// both OOXML — a zip archive — so they share the same signature here; true
+// disambiguation only happens when the real parser (mammoth / exceljs)
+// opens the archive at extraction time and either finds what it expects or
+// reports the document as corrupted.
 const MAGIC_BYTES: Record<AllowedMimeType, (bytes: Uint8Array) => boolean> = {
   "application/pdf": (b) => startsWithAscii(b, "%PDF-"),
   "image/jpeg": (b) => startsWithBytes(b, [0xff, 0xd8, 0xff]),
   "image/png": (b) =>
     startsWithBytes(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (b) =>
+    startsWithBytes(b, [0x50, 0x4b, 0x03, 0x04]),
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": (b) =>
+    startsWithBytes(b, [0x50, 0x4b, 0x03, 0x04]),
+  "text/csv": looksLikeText,
 };
 
 function isAllowedMimeType(value: string): value is AllowedMimeType {
@@ -79,7 +101,7 @@ export function describeValidationError(error: FileValidationError): string {
     case "file_too_large":
       return "Ce fichier dépasse 200 Mo. Nous pouvons l'analyser en plusieurs parties — contactez-nous si besoin.";
     case "unsupported_type":
-      return "Seuls les fichiers PDF, JPG et PNG sont acceptés.";
+      return "Formats acceptés : PDF, Word (.docx), Excel (.xlsx), CSV, JPG et PNG.";
     case "extension_mismatch":
       return "L'extension du fichier ne correspond pas à son contenu réel.";
     case "corrupted_file":

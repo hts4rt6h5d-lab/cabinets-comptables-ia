@@ -1,6 +1,23 @@
 import "server-only";
-import { extractPdfPages } from "@/lib/documents/extract";
+import { extractPdfPages, type ExtractionResult } from "@/lib/documents/extract";
+import { extractCsvText } from "@/lib/documents/extract-csv";
+import { extractDocxText } from "@/lib/documents/extract-docx";
+import { extractXlsxText } from "@/lib/documents/extract-xlsx";
 import { createClient } from "@/lib/supabase/server";
+
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+async function extractByMimeType(mimeType: string, bytes: Uint8Array): Promise<ExtractionResult> {
+  if (mimeType === "application/pdf") return extractPdfPages(bytes);
+  if (mimeType === DOCX_MIME) return extractDocxText(bytes);
+  if (mimeType === XLSX_MIME) return extractXlsxText(bytes);
+  if (mimeType === "text/csv") return extractCsvText(bytes);
+  // image/jpeg, image/png: a photograph has no text layer by definition —
+  // it goes straight to the vision fallback (Étape 7 has no OCR pipeline
+  // wired up yet, see the pipeline's own known limitations).
+  return { ok: true, pages: [{ pageNumber: 1, text: "", charCount: 0, requiresOcr: true }] };
+}
 
 // Runs synchronously within the upload request for now — acceptable for the
 // document sizes exercised so far. Étape 7 replaces this with a proper
@@ -30,27 +47,8 @@ export async function runExtraction(documentId: string): Promise<void> {
     return;
   }
 
-  // A photographed scan (JPG/PNG) has no text layer by definition: it's a
-  // single page that goes straight to the vision fallback in Étape 7,
-  // skipping PDF text extraction entirely.
-  if (document.mime_type !== "application/pdf") {
-    await supabase.from("document_pages").insert({
-      organization_id: document.organization_id,
-      document_id: document.id,
-      page_number: 1,
-      raw_text: "",
-      char_count: 0,
-      requires_ocr: true,
-    });
-    await supabase
-      .from("documents")
-      .update({ status: "ocr_required", page_count: 1 })
-      .eq("id", documentId);
-    return;
-  }
-
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const result = await extractPdfPages(bytes);
+  const result = await extractByMimeType(document.mime_type, bytes);
 
   if (!result.ok) {
     await supabase

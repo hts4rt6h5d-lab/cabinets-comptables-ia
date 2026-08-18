@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { runAnalysis } from "@/lib/ai/pipeline";
 import { requireUser } from "@/lib/dal";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { getQuotaStatus } from "@/lib/security/quota";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { message?: string } | undefined;
@@ -38,6 +39,11 @@ export async function startAnalysis(
   });
   if (!rateLimit.allowed) {
     return { message: "Trop d'analyses lancées récemment. Réessayez plus tard." };
+  }
+
+  const quota = await getQuotaStatus(supabase, project.organization_id);
+  if (!quota.allowed) {
+    return { message: `Votre quota mensuel de ${quota.limit} analyses a été atteint.` };
   }
 
   after(() => runAnalysis(projectId));

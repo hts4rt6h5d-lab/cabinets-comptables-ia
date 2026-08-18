@@ -18,6 +18,7 @@ export type Database = {
           name: string;
           siret: string | null;
           document_retention_months: number;
+          monthly_analysis_quota: number;
           created_at: string;
           updated_at: string;
         };
@@ -26,6 +27,7 @@ export type Database = {
           name: string;
           siret?: string | null;
           document_retention_months?: number;
+          monthly_analysis_quota?: number;
           created_at?: string;
           updated_at?: string;
         };
