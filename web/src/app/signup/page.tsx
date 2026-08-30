@@ -13,7 +13,7 @@ export default function SignupPage() {
       <div className="flex flex-1 flex-col items-center justify-center overflow-auto px-6 py-8 text-center">
         <div className="animate-rise w-full max-w-[380px]">
           <h2 className="mb-1.5 text-[26px]">Vérifiez vos e-mails</h2>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-600">
             Nous vous avons envoyé un lien de confirmation. Ouvrez-le pour
             activer votre compte.
           </p>
@@ -27,13 +27,13 @@ export default function SignupPage() {
       <div className="animate-rise w-full max-w-[420px]">
         <Link
           href="/login"
-          className="mb-[18px] flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-400"
+          className="mb-[18px] flex items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-800"
         >
           ← Retour
         </Link>
 
         <h2 className="mb-1.5 text-[26px]">Créer mon compte</h2>
-        <p className="mb-[22px] text-sm text-neutral-500">
+        <p className="mb-[22px] text-sm text-neutral-600">
           Quelques informations, rien de plus.
         </p>
 
@@ -108,7 +108,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={pending}
-            className="mt-2 h-[52px] w-full cursor-pointer rounded-[10px] border border-accent bg-accent/14 font-heading text-base font-semibold text-accent-200 transition-colors hover:bg-accent/22 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 h-[52px] w-full cursor-pointer rounded-[10px] border border-accent bg-accent font-heading text-base font-semibold text-white transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending ? "Création…" : "Créer mon compte"}
           </button>

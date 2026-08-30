@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { requireUser } from "@/lib/dal";
+import { AI_DISCLAIMER } from "@/lib/report/copy";
 import { PIPELINE_STATUS_LABELS } from "@/lib/report/status-labels";
 import { getQuotaStatus } from "@/lib/security/quota";
 import { createClient } from "@/lib/supabase/server";
@@ -28,7 +29,7 @@ export default async function DossiersPage() {
     <div className="mx-auto w-full max-w-[720px] px-4 py-6">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <div className="text-xs tracking-[0.08em] text-neutral-600 uppercase">
+          <div className="text-xs tracking-[0.08em] text-neutral-500 uppercase">
             {organization.name}
           </div>
           <h2 className="text-[24px]">Bonjour {profile.firstName || profile.email}</h2>
@@ -45,19 +46,21 @@ export default async function DossiersPage() {
 
       <Link
         href="/dossiers/nouveau"
-        className="mb-3 flex h-14 w-full items-center justify-center rounded-xl border border-accent bg-accent/14 font-heading text-[15px] font-semibold text-accent-200 transition-colors hover:bg-accent/22"
+        className="mb-3 flex h-14 w-full items-center justify-center rounded-xl border border-accent bg-accent font-heading text-[15px] font-semibold text-white transition-colors hover:bg-accent-700"
       >
         + Nouveau dossier
       </Link>
 
+      <p className="mb-6 text-[13px] leading-relaxed text-neutral-500">{AI_DISCLAIMER}</p>
+
       <div className="mb-6 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
           <div
-            className={`h-full rounded-full ${quota.remaining === 0 ? "bg-crit" : "bg-gradient-to-r from-ok-line to-ok"}`}
+            className={`h-full rounded-full ${quota.remaining === 0 ? "bg-crit" : "bg-neutral-700"}`}
             style={{ width: `${Math.min(100, Math.round((quota.used / quota.limit) * 100))}%` }}
           />
         </div>
-        <span className="text-xs whitespace-nowrap text-neutral-500">
+        <span className="text-xs whitespace-nowrap text-neutral-600">
           {quota.remaining} / {quota.limit} analyses restantes ce mois-ci
         </span>
       </div>
@@ -70,13 +73,13 @@ export default async function DossiersPage() {
             className="block rounded-xl border border-line bg-surface px-4 py-3.5"
           >
             <div className="text-sm font-medium">{project.name}</div>
-            <div className="mt-0.5 text-xs text-neutral-600">
+            <div className="mt-0.5 text-xs text-neutral-500">
               {project.client_name || "Sans client renseigné"} · {PIPELINE_STATUS_LABELS[project.status]}
             </div>
           </Link>
         ))}
         {(projects ?? []).length === 0 ? (
-          <p className="text-center text-sm text-neutral-600">
+          <p className="text-center text-sm text-neutral-500">
             Aucun dossier pour l&apos;instant.
           </p>
         ) : null}

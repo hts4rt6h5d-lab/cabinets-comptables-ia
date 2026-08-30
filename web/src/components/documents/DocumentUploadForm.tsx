@@ -25,11 +25,11 @@ export function DocumentUploadForm({ projectId }: { projectId: string }) {
         await formAction(formData);
         formRef.current?.reset();
       }}
-      className="rounded-[14px] border border-dashed border-neutral-700 bg-surface p-5 text-center"
+      className="rounded-[14px] border border-dashed border-neutral-300 bg-surface p-5 text-center"
     >
       <label htmlFor="file" className="block cursor-pointer">
         <div className="mb-1 text-[15px]">Déposez un document</div>
-        <div className="text-xs text-neutral-600">PDF, Word, Excel, CSV, JPG ou PNG — jusqu&apos;à 200 Mo</div>
+        <div className="text-xs text-neutral-500">PDF, Word, Excel, CSV, JPG ou PNG — jusqu&apos;à 200 Mo</div>
       </label>
       <input
         id="file"
@@ -37,9 +37,9 @@ export function DocumentUploadForm({ projectId }: { projectId: string }) {
         type="file"
         accept={ACCEPTED_MIME_TYPES}
         required
-        className="mt-3 block w-full text-sm text-neutral-400 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line-strong file:bg-surface-2 file:px-3 file:py-2 file:text-sm file:text-text"
+        className="mt-3 block w-full text-sm text-neutral-600 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line-strong file:bg-surface-2 file:px-3 file:py-2 file:text-sm file:text-text"
       />
-      <label htmlFor="category" className="mt-3 block text-left text-xs text-neutral-500">
+      <label htmlFor="category" className="mt-3 block text-left text-xs text-neutral-600">
         Type de document
       </label>
       <select
@@ -58,7 +58,7 @@ export function DocumentUploadForm({ projectId }: { projectId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="mt-4 h-11 w-full cursor-pointer rounded-md border border-accent bg-accent/14 font-heading text-sm font-semibold text-accent-200 transition-colors hover:bg-accent/22 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 h-11 w-full cursor-pointer rounded-md border border-accent bg-accent font-heading text-sm font-semibold text-white transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Envoi…" : "Importer"}
       </button>

@@ -49,12 +49,12 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/d
     return (
       <div className="mx-auto w-full max-w-[560px] px-4 py-16 text-center">
         <h2 className="mb-2 text-[20px]">Le rapport n&apos;est pas encore disponible</h2>
-        <p className="mb-6 text-sm text-neutral-500">
+        <p className="mb-6 text-sm text-neutral-600">
           Lancez l&apos;analyse IA depuis la page du dossier pour générer un rapport sourcé.
         </p>
         <Link
           href={`/dossiers/${projectId}`}
-          className="inline-flex h-11 items-center rounded-md border border-accent bg-accent/14 px-4 font-heading text-sm font-semibold text-accent-200"
+          className="inline-flex h-11 items-center rounded-md border border-accent bg-accent px-4 font-heading text-sm font-semibold text-white"
         >
           Retour au dossier
         </Link>
@@ -119,10 +119,10 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/d
       pagesAnalyzed: latestAnalysis.pages_total,
     },
     stats: [
-      { value: String(latestAnalysis.pages_total), label: "pages analysées", tone: "info" },
-      { value: String(requirements.length), label: "exigences détectées", tone: "accent" },
-      { value: String(criticalCount), label: "alertes critiques", tone: criticalCount > 0 ? "crit" : "ok" },
-      { value: nextDeadlineLabel, label: "avant la prochaine échéance", tone: "warn" },
+      { value: String(latestAnalysis.pages_total), label: "pages analysées", priority: "neutral" },
+      { value: String(requirements.length), label: "exigences détectées", priority: "neutral" },
+      { value: String(criticalCount), label: "alertes critiques", priority: criticalCount > 0 ? "critical" : "neutral" },
+      { value: nextDeadlineLabel, label: "avant la prochaine échéance", priority: "important" },
     ],
     summaryQuick: summary.quick,
     summaryDetail: summary.detailed,

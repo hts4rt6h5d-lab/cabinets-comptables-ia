@@ -11,7 +11,7 @@ export default function NewProjectPage() {
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-8">
       <div className="w-full max-w-[380px]">
         <h2 className="mb-1.5 text-[26px]">Nouveau dossier</h2>
-        <p className="mb-6 text-sm text-neutral-500">
+        <p className="mb-6 text-sm text-neutral-600">
           Nommez le dossier avant d&apos;y importer vos documents.
         </p>
 
@@ -28,7 +28,7 @@ export default function NewProjectPage() {
           <button
             type="submit"
             disabled={pending}
-            className="h-12 w-full cursor-pointer rounded-[10px] border border-accent bg-accent/14 font-heading text-sm font-semibold text-accent-200 transition-colors hover:bg-accent/22 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-12 w-full cursor-pointer rounded-[10px] border border-accent bg-accent font-heading text-sm font-semibold text-white transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending ? "Création…" : "Créer le dossier"}
           </button>

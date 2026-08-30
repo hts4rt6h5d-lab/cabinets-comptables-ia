@@ -35,7 +35,7 @@ export function DeleteDocumentButton({
             router.refresh();
           });
         }}
-        className="text-neutral-600 hover:text-crit disabled:opacity-50"
+        className="text-neutral-500 hover:text-crit disabled:opacity-50"
       >
         ✕
       </button>

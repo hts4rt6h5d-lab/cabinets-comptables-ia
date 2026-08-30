@@ -18,7 +18,7 @@ export default function LoginPage() {
         />
 
         <h2 className="mb-1.5 text-[26px]">Connexion</h2>
-        <p className="mb-6 text-sm text-neutral-500">
+        <p className="mb-6 text-sm text-neutral-600">
           Accédez à vos analyses de dossiers.
         </p>
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
           <div className="text-right">
             <Link
               href="/forgot-password"
-              className="text-xs text-accent-300 hover:text-accent-200"
+              className="text-xs text-accent-700 hover:text-accent-800"
             >
               Mot de passe oublié ?
             </Link>
@@ -61,7 +61,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={pending}
-            className="h-[52px] w-full cursor-pointer rounded-[10px] border border-accent bg-accent/14 font-heading text-base font-semibold text-accent-200 transition-colors hover:bg-accent/22 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-[52px] w-full cursor-pointer rounded-[10px] border border-accent bg-accent font-heading text-base font-semibold text-white transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending ? "Connexion…" : "Se connecter"}
           </button>
@@ -70,7 +70,7 @@ export default function LoginPage() {
         <div className="mt-[18px] text-center">
           <Link
             href="/signup"
-            className="inline-block p-2.5 text-sm text-accent-300 hover:text-accent-200"
+            className="inline-block p-2.5 text-sm text-accent-700 hover:text-accent-800"
           >
             Créer mon compte
           </Link>

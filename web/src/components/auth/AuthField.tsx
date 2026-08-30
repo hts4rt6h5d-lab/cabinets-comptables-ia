@@ -10,14 +10,14 @@ export function AuthField({ label, id, errors, ...props }: AuthFieldProps) {
   const hasError = !!errors?.length;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs text-neutral-500">
+      <label htmlFor={id} className="mb-1.5 block text-xs text-neutral-600">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? `${id}-error` : undefined}
-        className={`h-12 w-full rounded-md border bg-surface px-3.5 text-[15px] text-text outline-none placeholder:text-neutral-700 focus-visible:border-accent ${
+        className={`h-12 w-full rounded-md border bg-surface px-3.5 text-[15px] text-text outline-none placeholder:text-neutral-500 focus-visible:border-accent ${
           hasError ? "border-crit" : "border-line-strong"
         }`}
         {...props}

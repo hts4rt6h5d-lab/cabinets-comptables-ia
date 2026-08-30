@@ -40,12 +40,12 @@ export const summarySchema = z.object({
   quick: z
     .array(z.object({ question: z.string(), answer: z.string() }))
     .describe(
-      "Exactement 5 paires question/réponse: 'De quoi s'agit-il', 'Ce que vous devez faire', 'À ne surtout pas oublier', 'Les principaux risques', 'Les dates importantes'. Réponses en langage simple, 1 à 3 phrases chacune.",
+      "Exactement 5 paires question/réponse: 'De quoi s'agit-il', 'Ce que vous devez faire', 'À ne surtout pas oublier', 'Les principaux risques', 'Les dates importantes'. Réponses en langage simple, 2 à 3 phrases maximum chacune.",
     ),
   detailed: z
     .array(z.object({ question: z.string(), answer: z.string() }))
     .describe(
-      "Exactement 5 paires question/réponse plus approfondies couvrant: objet et périmètre, conditions de candidature ou d'exécution, contraintes, risques financiers, stratégie de réponse. 3 à 6 phrases chacune.",
+      "Exactement 5 paires question/réponse plus approfondies couvrant: objet et périmètre, conditions de candidature ou d'exécution, contraintes, risques financiers, stratégie de réponse. 2 à 3 phrases chacune, jamais davantage.",
     ),
 });
 export type Summary = z.infer<typeof summarySchema>;
@@ -57,7 +57,7 @@ export const alertsSchema = z.object({
         .enum(["critical", "important", "information"])
         .describe("critical = bloquant ou coûteux si ignoré; important = à traiter mais pas éliminatoire; information = utile à savoir."),
       title: z.string().describe("Titre court et concret, ex: 'Certification RGE Qualibat 7131 obligatoire'."),
-      explanation: z.string().describe("Explication en langage simple, sans jargon, 2 à 4 phrases."),
+      explanation: z.string().describe("Explication en langage simple, sans jargon, 2 à 3 phrases maximum."),
       consequence: z.string().describe("Conséquence concrète si l'entreprise ignore ce point."),
       recommended_action: z.string().describe("Action recommandée, concrète et actionnable."),
       confidence: confidenceLevel,

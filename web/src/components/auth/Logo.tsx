@@ -9,7 +9,7 @@ export function Logo({
 }) {
   return (
     <div className={`flex items-center gap-2.5 ${className ?? ""}`}>
-      <div className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[10px] border border-accent bg-[linear-gradient(150deg,var(--color-accent-900),var(--color-surface))]">
+      <div className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[10px] border border-accent-200 bg-accent-100">
         <ScanIcon size={20} weight="fill" className="text-accent" />
       </div>
       <div>
@@ -17,7 +17,7 @@ export function Logo({
           Assistant Comptable IA
         </div>
         {subtitle ? (
-          <div className="mt-[-2px] text-xs text-neutral-500">{subtitle}</div>
+          <div className="mt-[-2px] text-xs text-neutral-600">{subtitle}</div>
         ) : null}
       </div>
     </div>

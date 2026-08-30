@@ -4,20 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { addChecklistItem, deleteChecklistItem, toggleChecklistItem, updateChecklistItem } from "@/app/actions/checklist";
+import { Source, SourceLink } from "@/components/report/Source";
+import { AI_DISCLAIMER, AI_SOURCED_NOTICE } from "@/lib/report/copy";
 import {
   alertLevelLabel,
-  alertLevelTone,
-  confidenceTone,
+  alertLevelPriority,
+  confidenceLabel,
+  confidencePriority,
   importanceLabel,
-  importanceTone,
-  toneClasses,
-  type Tone,
+  importancePriority,
+  priorityClasses,
+  type Priority,
 } from "@/lib/report/tone";
 
 interface StatItem {
   value: string;
   label: string;
-  tone: Tone;
+  priority: Priority;
 }
 
 interface QaPair {
@@ -108,47 +111,19 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-function SourceButton({
-  projectId,
-  documentId,
-  page,
-  label,
-  backHref,
-}: {
-  projectId: string;
-  documentId: string | null;
-  page: number | null;
-  label: string;
-  backHref: string;
-}) {
-  if (!documentId || page === null) {
-    return <span className="text-xs text-neutral-600">{label}</span>;
-  }
-  return (
-    <Link
-      href={`/dossiers/${projectId}/lecteur/${documentId}?page=${page}&back=${encodeURIComponent(backHref)}`}
-      className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-md border border-accent px-3.5 font-heading text-[13px] font-medium text-accent-300 hover:bg-accent/10"
-    >
-      Voir dans le document
-    </Link>
-  );
-}
-
-// The four-color reading the brief asks for: red/orange come from an
-// alert's own level (critical/important); this badge supplies the other
-// two — green when a fact is confirmed straight from the source text ("OK,
-// rien à faire ici"), white/gray when it needs a human look, and the
-// explicit "not found" sentence rather than ever guessing.
-function VerifyBadge({ confidence }: { confidence: "confirmed" | "to_verify" | "not_found" }) {
+// Principe 2 — ce badge dit ce qui a été LU, jamais ce qu'il faut en
+// conclure. Il affichait « Conforme » dès que la lecture était certaine :
+// c'était un verdict de conformité que l'IA n'a jamais évalué, posé sur un
+// champ qui ne mesure que la certitude d'extraction. Il dit désormais « Lu
+// dans le document », en gris neutre.
+function ConfidenceBadge({ confidence }: { confidence: "confirmed" | "to_verify" | "not_found" }) {
   if (confidence === "not_found") {
-    return <p className="text-sm text-neutral-500">Information non trouvée dans les documents analysés.</p>;
+    return <p className="text-sm text-neutral-600">Information non trouvée dans les documents analysés.</p>;
   }
-  const tone = confidenceTone(confidence);
-  const c = toneClasses(tone);
-  const label = confidence === "confirmed" ? "Conforme" : "À vérifier humainement";
+  const c = priorityClasses(confidencePriority(confidence));
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs ${c.border} ${c.text} ${c.bg}`}>
-      {label}
+      {confidenceLabel(confidence)}
     </span>
   );
 }
@@ -160,61 +135,61 @@ function SynthesisTab({ data }: { data: ReportData }) {
   return (
     <div className="grid gap-4">
       <div className="rounded-[14px] border border-line bg-surface p-[18px]">
-        <div className="text-[11.5px] tracking-[0.08em] text-neutral-600 uppercase">{data.dossier.client}</div>
+        <div className="text-[11.5px] tracking-[0.08em] text-neutral-500 uppercase">{data.dossier.client}</div>
         <h2 className="my-1 text-[21px]">{data.dossier.name}</h2>
-        <div className="text-[13px] text-neutral-500">
+        <div className="text-[13px] text-neutral-600">
           {data.dossier.type} · {data.dossier.documentsCount} document{data.dossier.documentsCount > 1 ? "s" : ""} ·{" "}
           {data.dossier.pagesAnalyzed} pages analysées
         </div>
+        <p className="mt-3 border-t border-line pt-3 text-[12.5px] leading-relaxed text-neutral-500">{AI_DISCLAIMER}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {data.stats.map((s) => {
-          const c = toneClasses(s.tone);
+          const c = priorityClasses(s.priority);
           return (
             <div key={s.label} className={`rounded-[13px] border p-4 ${c.border} ${c.bg}`}>
               <div className={`text-[28px] font-semibold tracking-tight ${c.text}`}>{s.value}</div>
-              <div className="mt-0.5 text-[12.5px] leading-tight text-neutral-500">{s.label}</div>
+              <div className="mt-0.5 text-[12.5px] leading-tight text-neutral-600">{s.label}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="rounded-[14px] border border-accent-800 bg-gradient-to-br from-accent-900 to-[#1a1c2a] p-[18px]">
+      <div className="rounded-[14px] border border-accent-200 bg-accent-100 p-[18px]">
         <h3 className="mb-3 text-[17px]">Résumé</h3>
         <div className="mb-3.5 flex gap-1.5">
           <button
             type="button"
             onClick={() => setLevel("rapide")}
-            className={`h-9 rounded-full px-3.5 font-heading text-[13px] font-medium ${level === "rapide" ? "border border-accent bg-accent/14 text-accent-200" : "border border-line-strong text-neutral-500"}`}
+            className={`h-9 rounded-full px-3.5 font-heading text-[13px] font-medium ${level === "rapide" ? "border border-neutral-800 bg-neutral-800 text-white" : "border border-line-strong text-neutral-600"}`}
           >
             Résumé rapide
           </button>
           <button
             type="button"
             onClick={() => setLevel("detaille")}
-            className={`h-9 rounded-full px-3.5 font-heading text-[13px] font-medium ${level === "detaille" ? "border border-accent bg-accent/14 text-accent-200" : "border border-line-strong text-neutral-500"}`}
+            className={`h-9 rounded-full px-3.5 font-heading text-[13px] font-medium ${level === "detaille" ? "border border-neutral-800 bg-neutral-800 text-white" : "border border-line-strong text-neutral-600"}`}
           >
             Analyse détaillée
           </button>
         </div>
         <div className="grid gap-3.5">
           {pairs.length === 0 ? (
-            <p className="text-sm text-neutral-500">Résumé non disponible.</p>
+            <p className="text-sm text-neutral-600">Résumé non disponible.</p>
           ) : (
             pairs.map((p) => (
               <div key={p.question}>
-                <div className="mb-0.5 text-xs tracking-[0.06em] text-accent-400 uppercase">{p.question}</div>
-                <div className="text-[14.5px] leading-relaxed text-neutral-200">{p.answer}</div>
+                <div className="mb-0.5 text-xs tracking-[0.06em] text-accent-700 uppercase">{p.question}</div>
+                <div className="text-[14.5px] leading-relaxed text-neutral-800">{p.answer}</div>
               </div>
             ))
           )}
         </div>
       </div>
 
-      <div className="rounded-[14px] border border-line bg-surface px-[18px] py-4 text-[13px] leading-relaxed text-neutral-500">
-        Assistant Comptable IA cite systématiquement sa source. Chaque information du rapport renvoie au document et à la page exacte
-        qui la justifie.
+      <div className="rounded-[14px] border border-line bg-surface px-[18px] py-4 text-[13px] leading-relaxed text-neutral-600">
+        {AI_SOURCED_NOTICE}
       </div>
     </div>
   );
@@ -223,13 +198,12 @@ function SynthesisTab({ data }: { data: ReportData }) {
 function AlertsTab({ data }: { data: ReportData }) {
   const backHref = `/dossiers/${data.projectId}/rapport`;
   if (data.alerts.length === 0) {
-    return <p className="text-center text-sm text-neutral-500">Aucune alerte détectée.</p>;
+    return <p className="text-center text-sm text-neutral-600">Aucune alerte détectée.</p>;
   }
   return (
     <div className="grid gap-3">
       {data.alerts.map((a) => {
-        const tone = alertLevelTone(a.level);
-        const c = toneClasses(tone);
+        const c = priorityClasses(alertLevelPriority(a.level));
         return (
           <div key={a.id} className={`rounded-[14px] border p-[17px] ${c.border} ${a.level === "critical" ? "bg-crit/[.06]" : "bg-surface"}`}>
             <div className="mb-2 flex items-center gap-2">
@@ -239,25 +213,25 @@ function AlertsTab({ data }: { data: ReportData }) {
               {/* An alert already communicates severity via its level badge above —
                   a "Conforme" (confirmed) badge here would read as contradictory,
                   so only the uncertainty state is worth surfacing on an alert. */}
-              {a.confidence === "to_verify" ? <VerifyBadge confidence={a.confidence} /> : null}
+              {a.confidence === "to_verify" ? <ConfidenceBadge confidence={a.confidence} /> : null}
             </div>
             <h3 className="mb-2 text-[17px] leading-tight">{a.title}</h3>
-            <p className="mb-3 text-sm leading-relaxed text-neutral-300">{a.explanation}</p>
+            <p className="mb-3 text-sm leading-relaxed text-neutral-700">{a.explanation}</p>
             {a.consequence ? (
-              <div className="mb-1.5 text-[13.5px] leading-snug text-neutral-500">
-                <span className="text-neutral-600">Conséquence — </span>
+              <div className="mb-1.5 text-[13.5px] leading-snug text-neutral-600">
+                <span className="text-neutral-500">Conséquence possible — </span>
                 {a.consequence}
               </div>
             ) : null}
             {a.recommendedAction ? (
-              <div className="mb-3 text-[13.5px] leading-snug text-neutral-300">
-                <span className="text-neutral-600">À faire — </span>
+              <div className="mb-3 text-[13.5px] leading-snug text-neutral-700">
+                <span className="text-neutral-500">Piste d&apos;action à valider — </span>
                 {a.recommendedAction}
               </div>
             ) : null}
             <div className="flex flex-wrap items-center gap-2.5 border-t border-line pt-3">
-              <span className="text-xs text-neutral-600">{a.sourceLabel}</span>
-              <SourceButton projectId={data.projectId} documentId={a.documentId} page={a.page} label={a.sourceLabel} backHref={backHref} />
+              <Source label={a.sourceLabel} />
+              <SourceLink projectId={data.projectId} documentId={a.documentId} page={a.page} label={a.sourceLabel} backHref={backHref} />
             </div>
           </div>
         );
@@ -268,21 +242,21 @@ function AlertsTab({ data }: { data: ReportData }) {
 
 function DatesTab({ data }: { data: ReportData }) {
   if (data.deadlines.length === 0) {
-    return <p className="text-center text-sm text-neutral-500">Aucune échéance détectée.</p>;
+    return <p className="text-center text-sm text-neutral-600">Aucune échéance détectée.</p>;
   }
   return (
     <div className="ml-2.5 grid gap-5 border-l border-line-strong pl-5.5">
       {data.deadlines.map((d) => (
         <div key={d.id} className="relative">
-          <span className="absolute top-1.5 -left-[26px] h-2.5 w-2.5 rounded-full bg-accent-400" />
-          <div className="text-xs tracking-wide text-accent-400 uppercase">{d.date}</div>
+          <span className="absolute top-1.5 -left-[26px] h-2.5 w-2.5 rounded-full bg-accent" />
+          <div className="text-xs tracking-wide text-accent-700 uppercase">{d.date}</div>
           <div className="mt-0.5 text-[15.5px] font-medium">{d.title}</div>
-          {d.note ? <div className="mt-0.5 text-sm leading-relaxed text-neutral-500">{d.note}</div> : null}
+          {d.note ? <div className="mt-0.5 text-sm leading-relaxed text-neutral-600">{d.note}</div> : null}
           {/* Nearly every extracted deadline is 'confirmed' by design (the
               extractor only reports dates it actually found) — a badge on
               every row would be noise, so only the exception is worth a tag. */}
-          {d.confidence !== "confirmed" ? <VerifyBadge confidence={d.confidence} /> : null}
-          <div className="mt-2 text-xs text-neutral-600">{d.sourceLabel}</div>
+          {d.confidence !== "confirmed" ? <ConfidenceBadge confidence={d.confidence} /> : null}
+          <div className="mt-2"><Source label={d.sourceLabel} /></div>
         </div>
       ))}
     </div>
@@ -366,9 +340,9 @@ function ChecklistTab({ data }: { data: ReportData }) {
       {total > 0 ? (
         <div className="mb-4 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full bg-gradient-to-r from-ok-line to-ok" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-neutral-700" style={{ width: `${pct}%` }} />
           </div>
-          <span className="text-[13px] whitespace-nowrap text-neutral-500">
+          <span className="text-[13px] whitespace-nowrap text-neutral-600">
             {doneCount} / {total} faits
           </span>
         </div>
@@ -385,7 +359,7 @@ function ChecklistTab({ data }: { data: ReportData }) {
               onClick={() => handleToggle(item)}
               disabled={isPending}
               aria-label={item.isChecked ? "Décocher" : "Cocher"}
-              className={`flex h-6 w-6 flex-none items-center justify-center rounded-md border text-xs ${item.isChecked ? "border-ok-line bg-ok/15 text-ok" : "border-line-strong text-transparent"}`}
+              className={`flex h-6 w-6 flex-none items-center justify-center rounded-md border text-xs ${item.isChecked ? "border-neutral-800 bg-neutral-800 text-white" : "border-line-strong text-transparent"}`}
             >
               ✓
             </button>
@@ -410,17 +384,17 @@ function ChecklistTab({ data }: { data: ReportData }) {
                   className="text-left"
                   aria-label="Modifier l'action"
                 >
-                  <span className={`text-sm ${item.isChecked ? "text-neutral-600 line-through" : "text-text"}`}>
+                  <span className={`text-sm ${item.isChecked ? "text-neutral-500 line-through" : "text-text"}`}>
                     {item.label}
                   </span>
                 </button>
               )}
-              {item.sourceLabel ? <span className="mt-0.5 block text-xs text-neutral-600">{item.sourceLabel}</span> : null}
+              {item.sourceLabel ? <Source label={item.sourceLabel} className="mt-0.5 block" /> : null}
             </div>
             {item.documentId && item.page !== null ? (
               <Link
                 href={`/dossiers/${data.projectId}/lecteur/${item.documentId}?page=${item.page}&back=${encodeURIComponent(backHref)}`}
-                className="flex-none text-xs text-accent-300 hover:underline"
+                className="flex-none text-xs text-accent-700 hover:underline"
               >
                 Source
               </Link>
@@ -430,7 +404,7 @@ function ChecklistTab({ data }: { data: ReportData }) {
               onClick={() => handleDelete(item.id)}
               disabled={isPending}
               aria-label="Supprimer"
-              className="flex-none text-neutral-600 hover:text-crit"
+              className="flex-none text-neutral-500 hover:text-crit"
             >
               ✕
             </button>
@@ -453,7 +427,7 @@ function ChecklistTab({ data }: { data: ReportData }) {
           type="button"
           onClick={handleAdd}
           disabled={isPending || !newLabel.trim()}
-          className="h-10 rounded-md border border-accent bg-accent/14 px-3.5 text-sm font-medium text-accent-200 disabled:opacity-50"
+          className="h-10 rounded-md border border-accent bg-accent px-3.5 text-sm font-medium text-white disabled:opacity-50"
         >
           Ajouter
         </button>
@@ -465,27 +439,27 @@ function ChecklistTab({ data }: { data: ReportData }) {
 function RequirementsTab({ data }: { data: ReportData }) {
   const backHref = `/dossiers/${data.projectId}/rapport`;
   if (data.requirements.length === 0) {
-    return <p className="text-center text-sm text-neutral-500">Aucune exigence technique détectée.</p>;
+    return <p className="text-center text-sm text-neutral-600">Aucune exigence technique détectée.</p>;
   }
   return (
     <div className="grid gap-2.5">
       {data.requirements.map((r) => {
-        const c = toneClasses(importanceTone(r.importance));
+        const c = priorityClasses(importancePriority(r.importance));
         return (
           <div key={r.id} className="rounded-xl border border-line bg-surface px-4 py-3.5">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-accent-800 bg-accent-900 px-2.5 py-0.5 text-[11px] text-accent-400">
+              <span className="rounded-full border border-accent-200 bg-accent-100 px-2.5 py-0.5 text-[11px] text-accent-700">
                 {r.category}
               </span>
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] ${c.border} ${c.text} ${c.bg}`}>
                 {importanceLabel(r.importance)}
               </span>
             </div>
-            <div className="text-[14.5px] leading-snug text-neutral-200">{r.description}</div>
-            <VerifyBadge confidence={r.confidence} />
+            <div className="text-[14.5px] leading-snug text-neutral-800">{r.description}</div>
+            <ConfidenceBadge confidence={r.confidence} />
             <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-              <span className="text-xs text-neutral-600">{r.sourceLabel}</span>
-              <SourceButton projectId={data.projectId} documentId={r.documentId} page={r.page} label={r.sourceLabel} backHref={backHref} />
+              <Source label={r.sourceLabel} />
+              <SourceLink projectId={data.projectId} documentId={r.documentId} page={r.page} label={r.sourceLabel} backHref={backHref} />
             </div>
           </div>
         );
@@ -496,20 +470,20 @@ function RequirementsTab({ data }: { data: ReportData }) {
 
 function FinanceTab({ data }: { data: ReportData }) {
   if (data.finance.length === 0) {
-    return <p className="text-center text-sm text-neutral-500">Aucune donnée financière détectée.</p>;
+    return <p className="text-center text-sm text-neutral-600">Aucune donnée financière détectée.</p>;
   }
   return (
     <div className="grid gap-2">
       {data.finance.map((f) => (
         <div key={f.id} className="flex flex-wrap items-start gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5">
-          <div className="w-[150px] flex-none text-[13px] text-neutral-500">{f.label}</div>
+          <div className="w-[150px] flex-none text-[13px] text-neutral-600">{f.label}</div>
           <div className="min-w-[180px] flex-1">
             {f.valueText ? (
-              <div className="text-sm text-neutral-200">{f.valueText}</div>
+              <div className="text-sm text-neutral-800">{f.valueText}</div>
             ) : (
-              <VerifyBadge confidence="not_found" />
+              <ConfidenceBadge confidence="not_found" />
             )}
-            <div className="mt-0.5 text-xs text-neutral-600">{f.sourceLabel}</div>
+            <div className="mt-0.5"><Source label={f.sourceLabel} /></div>
           </div>
         </div>
       ))}
@@ -520,7 +494,7 @@ function FinanceTab({ data }: { data: ReportData }) {
 function ScoringTab({ data }: { data: ReportData }) {
   if (!data.scoring.applicable) {
     return (
-      <p className="text-center text-sm text-neutral-500">
+      <p className="text-center text-sm text-neutral-600">
         Ce dossier ne contient pas de grille de notation pour appel d&apos;offres.
       </p>
     );
@@ -532,7 +506,7 @@ function ScoringTab({ data }: { data: ReportData }) {
           <div className="text-[15px] font-medium">
             {c.weightPercent}% — {c.label}
           </div>
-          {c.note ? <div className="mt-0.5 text-[13px] leading-relaxed text-neutral-500">{c.note}</div> : null}
+          {c.note ? <div className="mt-0.5 text-[13px] leading-relaxed text-neutral-600">{c.note}</div> : null}
         </div>
       ))}
     </div>
@@ -559,7 +533,7 @@ export function ReportTabs({ data, initialTab }: { data: ReportData; initialTab?
             type="button"
             onClick={() => setTab(t.id)}
             className={`flex-none rounded-full px-3.5 py-2 font-heading text-[13px] font-medium whitespace-nowrap ${
-              tab === t.id ? "border border-accent bg-accent/14 text-accent-200" : "border border-line-strong text-neutral-500"
+              tab === t.id ? "border border-neutral-800 bg-neutral-800 text-white" : "border border-line-strong text-neutral-600"
             }`}
           >
             {t.label}

@@ -36,7 +36,7 @@ export default async function DocumentReaderPage({
     return (
       <div className="mx-auto w-full max-w-[560px] px-4 py-16 text-center">
         <p className="mb-6 text-sm text-crit">Ce document n&apos;a pas pu être ouvert. Réessayez.</p>
-        <Link href={backHref} className="text-sm text-accent-300 hover:underline">
+        <Link href={backHref} className="text-sm text-accent-700 hover:underline">
           Revenir au rapport
         </Link>
       </div>
@@ -53,27 +53,27 @@ export default async function DocumentReaderPage({
             <Link
               href={`?page=${Math.max(1, page - 1)}&back=${encodeURIComponent(backHref)}`}
               aria-label="Page précédente"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-line-strong text-neutral-300"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-line-strong text-neutral-700"
             >
               ‹
             </Link>
-            <span className="text-[13px] text-neutral-500">
+            <span className="text-[13px] text-neutral-600">
               Page {page} / {totalPages}
             </span>
             <Link
               href={`?page=${Math.min(totalPages, page + 1)}&back=${encodeURIComponent(backHref)}`}
               aria-label="Page suivante"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-line-strong text-neutral-300"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-line-strong text-neutral-700"
             >
               ›
             </Link>
           </>
         ) : (
-          <span className="text-[13px] text-neutral-500">{document.file_name}</span>
+          <span className="text-[13px] text-neutral-600">{document.file_name}</span>
         )}
         <Link
           href={backHref}
-          className="ml-auto inline-flex h-9.5 items-center rounded-md border border-accent px-3.5 font-heading text-[13px] font-medium text-accent-300"
+          className="ml-auto inline-flex h-9.5 items-center rounded-md border border-accent px-3.5 font-heading text-[13px] font-medium text-accent-700"
         >
           Revenir au rapport
         </Link>

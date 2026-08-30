@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { askQuestion } from "@/app/actions/assistant";
+import { Source } from "@/components/report/Source";
+import { AI_DISCLAIMER } from "@/lib/report/copy";
 
 export interface ChatMessage {
   id: string;
@@ -59,19 +61,20 @@ export function AssistantChat({
 
   return (
     <div className="mx-auto flex min-h-full max-w-[820px] flex-col px-4 py-5">
-      <div className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-neutral-500">
-        Les réponses portent uniquement sur les documents du dossier <span className="text-text">{projectName}</span>.
+      <div className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-neutral-600">
+        Les réponses portent uniquement sur les documents du dossier <span className="text-text">{projectName}</span>.{" "}
+        {AI_DISCLAIMER}
       </div>
 
       <div className="grid flex-1 gap-3.5">
         {optimisticMessages.length === 0 ? (
-          <p className="text-center text-sm text-neutral-600">Posez une question sur ce dossier.</p>
+          <p className="text-center text-sm text-neutral-500">Posez une question sur ce dossier.</p>
         ) : null}
         {optimisticMessages.map((m) => (
           <div key={m.id} className={m.role === "user" ? "ml-auto max-w-[85%]" : "mr-auto max-w-[85%]"}>
             <div
               className={`rounded-xl px-4 py-3 text-sm leading-relaxed ${
-                m.role === "user" ? "bg-accent/14 text-accent-100" : "border border-line bg-surface text-neutral-200"
+                m.role === "user" ? "bg-accent-100 text-accent-800" : "border border-line bg-surface text-neutral-800"
               }`}
             >
               <div className="text-wrap-pretty">{m.content}</div>
@@ -80,11 +83,11 @@ export function AssistantChat({
               ) : null}
               {m.role === "assistant" && m.sourceLabel ? (
                 <div className="mt-2.5 flex items-center gap-2.5 border-t border-line pt-2.5">
-                  <span className="text-xs text-neutral-600">{m.sourceLabel}</span>
+                  <Source label={m.sourceLabel} />
                   {m.documentId && m.page !== null ? (
                     <Link
                       href={`/dossiers/${projectId}/lecteur/${m.documentId}?page=${m.page}&back=${encodeURIComponent(backHref)}`}
-                      className="ml-auto text-xs text-accent-300 hover:underline"
+                      className="ml-auto text-xs text-accent-700 hover:underline"
                     >
                       Voir la source
                     </Link>
@@ -94,7 +97,7 @@ export function AssistantChat({
             </div>
           </div>
         ))}
-        {isPending ? <div className="mr-auto text-xs text-neutral-600">L&apos;assistant réfléchit…</div> : null}
+        {isPending ? <div className="mr-auto text-xs text-neutral-500">L&apos;assistant réfléchit…</div> : null}
       </div>
 
       {error ? (
@@ -115,7 +118,7 @@ export function AssistantChat({
         <button
           type="submit"
           disabled={isPending || !question.trim()}
-          className="h-11 flex-none rounded-md border border-accent bg-accent/14 px-4 font-heading text-sm font-semibold text-accent-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-11 flex-none rounded-md border border-accent bg-accent px-4 font-heading text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           Envoyer
         </button>

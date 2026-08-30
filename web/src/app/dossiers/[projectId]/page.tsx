@@ -82,7 +82,7 @@ export default async function ProjectPage({
 
   return (
     <div className="mx-auto w-full max-w-[720px] px-4 py-6">
-      <div className="mb-1 text-xs tracking-[0.08em] text-neutral-600 uppercase">
+      <div className="mb-1 text-xs tracking-[0.08em] text-neutral-500 uppercase">
         {project.client_name || "Sans client renseigné"}
       </div>
       <h2 className="mb-6 text-[24px]">{project.name}</h2>
@@ -94,7 +94,7 @@ export default async function ProjectPage({
           <AnalysisTrigger projectId={project.id} currentStatus={latestAnalysis?.status ?? null} />
           <Link
             href={`/dossiers/${project.id}/assistant`}
-            className="mt-2.5 flex h-11 w-full items-center justify-center rounded-md border border-line-strong font-heading text-sm font-medium text-neutral-300 hover:border-accent hover:text-accent-200"
+            className="mt-2.5 flex h-11 w-full items-center justify-center rounded-md border border-line-strong font-heading text-sm font-medium text-neutral-700 hover:border-accent hover:text-accent-800"
           >
             Poser une question sur ce dossier
           </Link>
@@ -111,13 +111,13 @@ export default async function ProjectPage({
                 className="rounded-xl border border-line bg-surface px-4 py-3.5 text-center transition-colors hover:border-line-strong"
               >
                 <div className="text-[20px] font-semibold">{item.count}</div>
-                <div className="mt-0.5 text-xs text-neutral-600">{item.label}</div>
+                <div className="mt-0.5 text-xs text-neutral-500">{item.label}</div>
               </Link>
             ))}
           </div>
           <Link
             href={`/dossiers/${project.id}/rapport`}
-            className="mt-4 flex h-11 w-full items-center justify-center rounded-md border border-accent bg-accent/14 font-heading text-sm font-semibold text-accent-200"
+            className="mt-4 flex h-11 w-full items-center justify-center rounded-md border border-accent bg-accent font-heading text-sm font-semibold text-white"
           >
             Voir le rapport complet
           </Link>
@@ -132,7 +132,7 @@ export default async function ProjectPage({
           >
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{doc.file_name}</div>
-              <div className="mt-0.5 text-xs text-neutral-600">
+              <div className="mt-0.5 text-xs text-neutral-500">
                 {formatSize(doc.byte_size)}
                 {doc.page_count ? ` · ${doc.page_count} page${doc.page_count > 1 ? "s" : ""}` : ""}
                 {" · "}
@@ -143,14 +143,14 @@ export default async function ProjectPage({
           </div>
         ))}
         {(documents ?? []).length === 0 ? (
-          <p className="text-center text-sm text-neutral-600">
+          <p className="text-center text-sm text-neutral-500">
             Aucun document importé pour l&apos;instant.
           </p>
         ) : null}
       </div>
 
       <div className="mt-10 border-t border-line pt-6">
-        <div className="mb-3 text-xs tracking-[0.08em] text-neutral-600 uppercase">Zone dangereuse</div>
+        <div className="mb-3 text-xs tracking-[0.08em] text-neutral-500 uppercase">Zone dangereuse</div>
         <DeleteProjectButton projectId={project.id} projectName={project.name} />
       </div>
     </div>

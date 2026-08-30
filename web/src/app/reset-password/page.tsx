@@ -11,7 +11,7 @@ export default function ResetPasswordPage() {
     <div className="flex flex-1 flex-col items-center justify-center overflow-auto px-6 py-8">
       <div className="animate-rise w-full max-w-[380px]">
         <h2 className="mb-1.5 text-[26px]">Nouveau mot de passe</h2>
-        <p className="mb-6 text-sm text-neutral-500">
+        <p className="mb-6 text-sm text-neutral-600">
           Choisissez un nouveau mot de passe pour votre compte.
         </p>
 
@@ -35,7 +35,7 @@ export default function ResetPasswordPage() {
           <button
             type="submit"
             disabled={pending}
-            className="h-[52px] w-full cursor-pointer rounded-[10px] border border-accent bg-accent/14 font-heading text-base font-semibold text-accent-200 transition-colors hover:bg-accent/22 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-[52px] w-full cursor-pointer rounded-[10px] border border-accent bg-accent font-heading text-base font-semibold text-white transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending ? "Enregistrement…" : "Enregistrer"}
           </button>
