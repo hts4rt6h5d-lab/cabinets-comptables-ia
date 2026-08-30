@@ -14,7 +14,7 @@ export function Logo({
       </div>
       <div>
         <div className="text-[19px] leading-none font-semibold tracking-[-0.02em]">
-          Repère
+          Assistant Comptable IA
         </div>
         {subtitle ? (
           <div className="mt-[-2px] text-xs text-neutral-500">{subtitle}</div>

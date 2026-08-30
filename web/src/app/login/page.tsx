@@ -13,7 +13,7 @@ export default function LoginPage() {
     <div className="flex flex-1 flex-col items-center justify-center overflow-auto px-6 py-8">
       <div className="animate-rise w-full max-w-[380px]">
         <Logo
-          subtitle="Vos dossiers, lus en quelques minutes"
+          subtitle="Votre assistant IA pour gagner du temps dans votre cabinet comptable"
           className="mb-[34px]"
         />
 

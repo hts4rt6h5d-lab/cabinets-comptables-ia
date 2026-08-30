@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Repère",
-  description: "Vos dossiers, lus en quelques minutes.",
+  title: "Assistant Comptable IA",
+  description: "Votre assistant IA pour gagner du temps dans votre cabinet comptable.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

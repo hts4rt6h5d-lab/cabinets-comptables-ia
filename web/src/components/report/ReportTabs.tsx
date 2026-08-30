@@ -213,7 +213,7 @@ function SynthesisTab({ data }: { data: ReportData }) {
       </div>
 
       <div className="rounded-[14px] border border-line bg-surface px-[18px] py-4 text-[13px] leading-relaxed text-neutral-500">
-        Repère cite systématiquement sa source. Chaque information du rapport renvoie au document et à la page exacte
+        Assistant Comptable IA cite systématiquement sa source. Chaque information du rapport renvoie au document et à la page exacte
         qui la justifie.
       </div>
     </div>

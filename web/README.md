@@ -1,4 +1,4 @@
-# Repère
+# Assistant Comptable IA
 
 Application d'analyse documentaire IA pour les entreprises du BTP (Next.js, Supabase, Claude).
 
