@@ -1,13 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveRoute } from "@/lib/auth/routing";
 import type { Database } from "@/lib/supabase/database.types";
-
-const PUBLIC_ROUTES = new Set([
-  "/login",
-  "/signup",
-  "/forgot-password",
-  "/reset-password",
-]);
 
 // Optimistic check only: it reads (and opportunistically refreshes) the
 // session cookie to redirect obviously-wrong requests early. It is not the
@@ -40,19 +34,11 @@ export async function proxy(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getClaims();
-  const isAuthenticated = data?.claims != null;
-  const path = request.nextUrl.pathname;
-  const isPublicRoute = PUBLIC_ROUTES.has(path);
+  const decision = resolveRoute(request.nextUrl.pathname, data?.claims != null);
 
-  if (!isAuthenticated && !isPublicRoute && path !== "/") {
+  if (decision.type === "redirect") {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
-  }
-
-  if (isAuthenticated && (isPublicRoute || path === "/")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dossiers";
+    url.pathname = decision.to;
     return NextResponse.redirect(url);
   }
 
