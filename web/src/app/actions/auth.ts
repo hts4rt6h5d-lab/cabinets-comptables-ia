@@ -86,8 +86,12 @@ export async function signup(
 
   // Checked before ever calling Supabase Auth — a wrong code must not create
   // an orphaned auth user or send a confirmation email.
+  //
+  // Reported as an error on the accessCode field rather than as a form-wide
+  // message: it names the one field at fault, and it is what tells the form
+  // to clear that field alone rather than the whole sign-up.
   if (!isValidAccessCode(validated.data.accessCode, process.env.ACCESS_CODE)) {
-    return { message: "Code d'accès incorrect." };
+    return { errors: { accessCode: ["Code d'accès incorrect."] } };
   }
 
   const { firstName, lastName, companyName, jobTitle, email, password } = validated.data;

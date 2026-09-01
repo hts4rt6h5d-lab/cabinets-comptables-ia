@@ -1,12 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState, type ChangeEvent } from "react";
 import { signup } from "@/app/actions/auth";
 import { AuthField } from "@/components/auth/AuthField";
 
+// React réinitialise le formulaire dès que l'action serveur se termine.
+// Aucun champ n'étant contrôlé, une seule faute de frappe dans le code
+// d'accès vidait les six autres et obligeait à tout ressaisir.
+//
+// Ces six-là sont donc pilotés par l'état local ci-dessous, que la
+// réinitialisation ne touche pas. Le code d'accès, lui, reste volontairement
+// non contrôlé : la réinitialisation le vide, ce qui est précisément le
+// comportement voulu pour le seul champ à ressaisir.
+//
+// L'état reste strictement côté client : le mot de passe ne fait jamais
+// l'aller-retour par la réponse du serveur, où il se retrouverait dans la
+// charge utile de la page.
+const EMPTY_FORM = {
+  lastName: "",
+  firstName: "",
+  companyName: "",
+  jobTitle: "",
+  email: "",
+  password: "",
+};
+
+type FormValues = typeof EMPTY_FORM;
+
 export default function SignupPage() {
   const [state, formAction, pending] = useActionState(signup, undefined);
+  const [values, setValues] = useState<FormValues>(EMPTY_FORM);
+
+  const update =
+    (field: keyof FormValues) => (event: ChangeEvent<HTMLInputElement>) => {
+      const { value } = event.target;
+      setValues((current) => ({ ...current, [field]: value }));
+    };
 
   if (state?.message === "confirmation_sent") {
     return (
@@ -45,6 +75,8 @@ export default function SignupPage() {
               label="Nom"
               autoComplete="family-name"
               required
+              value={values.lastName}
+              onChange={update("lastName")}
               errors={state?.errors?.lastName}
             />
             <AuthField
@@ -53,6 +85,8 @@ export default function SignupPage() {
               label="Prénom"
               autoComplete="given-name"
               required
+              value={values.firstName}
+              onChange={update("firstName")}
               errors={state?.errors?.firstName}
             />
           </div>
@@ -62,6 +96,8 @@ export default function SignupPage() {
             label="Entreprise"
             autoComplete="organization"
             required
+            value={values.companyName}
+            onChange={update("companyName")}
             errors={state?.errors?.companyName}
           />
           <AuthField
@@ -70,6 +106,8 @@ export default function SignupPage() {
             label="Fonction"
             autoComplete="organization-title"
             required
+            value={values.jobTitle}
+            onChange={update("jobTitle")}
             errors={state?.errors?.jobTitle}
           />
           <AuthField
@@ -79,6 +117,8 @@ export default function SignupPage() {
             type="email"
             autoComplete="email"
             required
+            value={values.email}
+            onChange={update("email")}
             errors={state?.errors?.email}
           />
           <AuthField
@@ -88,6 +128,8 @@ export default function SignupPage() {
             type="password"
             autoComplete="new-password"
             required
+            value={values.password}
+            onChange={update("password")}
             errors={state?.errors?.password}
           />
           <AuthField
